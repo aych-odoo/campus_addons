@@ -38,6 +38,11 @@ class MarketOffer(models.Model):
                 raise UserError(self.env._("Only available listings can be sold."))
             offer.state = "accepted"
             offer.listing_id.state = "sold"
+            offer.listing_id.message_post(body=self.env._(
+                "Sold to %(buyer)s for %(price)s.",
+                buyer=offer.buyer_id.name,
+                price=offer.price,
+            ))
 
     def action_refuse(self):
         self.state = "refused"
