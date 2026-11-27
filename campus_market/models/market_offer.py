@@ -9,3 +9,8 @@ class MarketOffer(models.Model):
     buyer_id = fields.Many2one("res.users", required=True, default=lambda self: self.env.user)
     price = fields.Float(required=True)
     listing_id = fields.Many2one("market.listing", required=True)
+
+    _check_price = models.Constraint(
+        "CHECK(price > 0)",
+        "The offer price must be strictly positive.",
+    )
