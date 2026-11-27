@@ -21,6 +21,7 @@
         <field name="arch" type="xml">
             <form>
                 <header>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state != 'available'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
