@@ -19,6 +19,11 @@ class MarketListing(models.Model):
     tag_ids = fields.Many2many("market.tag")
     offer_ids = fields.One2many("market.offer", "listing_id")
     best_offer = fields.Float(compute="_compute_best_offer")
+    state = fields.Selection([
+        ("available", "Available"),
+        ("sold", "Sold"),
+        ("cancelled", "Cancelled"),
+    ], default="available", readonly=True)
 
     _check_price = models.Constraint(
         "CHECK(price > 0)",
