@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 
 class MarketOffer(models.Model):
@@ -10,6 +10,10 @@ class MarketOffer(models.Model):
     buyer_id = fields.Many2one("res.users", required=True, default=lambda self: self.env.user)
     price = fields.Float(required=True)
     listing_id = fields.Many2one("market.listing", required=True)
+    state = fields.Selection([
+        ("accepted", "Accepted"),
+        ("refused", "Refused"),
+    ], readonly=True)
 
     _check_price = models.Constraint(
         "CHECK(price > 0)",
@@ -27,3 +31,13 @@ class MarketOffer(models.Model):
         for offer in self:
             if not offer.listing_id.is_negotiable and offer.price < offer.listing_id.price:
                 raise ValidationError(self.env._("This listing is not negotiable: the offer must be at least the asking price."))
+
+    def action_accept(self):
+        for offer in self:
+            if offer.listing_id.state != "available":
+                raise UserError(self.env._("Only available listings can be sold."))
+            offer.state = "accepted"
+            offer.listing_id.state = "sold"
+
+    def action_refuse(self):
+        self.state = "refused"

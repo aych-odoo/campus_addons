@@ -43,10 +43,13 @@
                             <field name="description"/>
                         </page>
                         <page string="Offers">
-                            <field name="offer_ids">
+                            <field name="offer_ids" readonly="state != 'available'">
                                 <list editable="bottom">
                                     <field name="buyer_id"/>
                                     <field name="price"/>
+                                    <field name="state"/>
+                                    <button name="action_accept" type="object" icon="check" title="Accept" invisible="state or parent.state != 'available'"/>
+                                    <button name="action_refuse" type="object" icon="close" title="Refuse" invisible="state or parent.state != 'available'"/>
                                 </list>
                             </field>
                         </page>
