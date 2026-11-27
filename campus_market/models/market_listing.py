@@ -25,6 +25,8 @@ class MarketListing(models.Model):
         ("sold", "Sold"),
         ("cancelled", "Cancelled"),
     ], default="available", readonly=True)
+    buyer_id = fields.Many2one("res.users", compute="_compute_sale")
+    selling_price = fields.Float(compute="_compute_sale")
 
     _check_price = models.Constraint(
         "CHECK(price > 0)",
@@ -35,6 +37,13 @@ class MarketListing(models.Model):
     def _compute_best_offer(self):
         for listing in self:
             listing.best_offer = max(listing.offer_ids.mapped("price"), default=0.0)
+
+    @api.depends("offer_ids.state", "offer_ids.buyer_id", "offer_ids.price")
+    def _compute_sale(self):
+        for listing in self:
+            accepted_offer = listing.offer_ids.filtered(lambda offer: offer.state == "accepted")
+            listing.buyer_id = accepted_offer.buyer_id
+            listing.selling_price = accepted_offer.price
 
     def action_cancel(self):
         for listing in self:
